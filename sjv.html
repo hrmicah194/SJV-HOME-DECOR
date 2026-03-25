@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SJV Employee Management System</title>
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --bg3: #334155;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #dbe4ee;
+      --primary: #111827;
+      --primary-2: #1f2937;
+      --soft: #f8fafc;
+      --info-bg: #e0f2fe;
+      --info-text: #075985;
+      --leave-bg: #ede9fe;
+      --leave-text: #5b21b6;
+      --danger: #dc2626;
+      --success: #166534;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      color: white;
+    }
+
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: block; }
+
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+
+    .login-left {
+      padding: 48px;
+      background: rgba(255,255,255,0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13px;
+      width: fit-content;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #38bdf8;
+    }
+
+    .hero h1 {
+      margin: 24px 0 12px;
+      font-size: 50px;
+      line-height: 1.05;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 620px;
+      color: rgba(255,255,255,0.82);
+      line-height: 1.6;
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .feature {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .login-right {
+      background: #f8fafc;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .login-panel {
+      width: 100%;
+      max-width: 390px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .login-panel h2 {
+      margin: 0 0 8px;
+      font-size: 30px;
+    }
+
+    .login-panel p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: white;
+      font-size: 14px;
+      outline: none;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #94a3b8;
+      box-shadow: 0 0 0 4px rgba(148,163,184,0.14);
+    }
+
+    .input-group { margin-bottom: 16px; }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: white; width: 100%; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .btn-accent { background: #0f172a; color: white; }
+
+    .error-msg {
+      min-height: 18px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--danger);
+    }
+
+    .hint-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .dashboard {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #f8fafc, #f1f5f9);
+      color: var(--text);
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #111827, #1f2937, #334155);
+      color: white;
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .topbar h1 { margin: 0 0 6px; font-size: 28px; }
+    .topbar p { margin: 0; color: rgba(255,255,255,0.82); font-size: 14px; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-size: 13px;
+    }
+
+    .company-logo,
+    .company-logo.placeholder {
+      width: 96px;
+      height: 96px;
+      border-radius: 20px;
+      object-fit: cover;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .dashboard-body { padding: 24px; }
+
+    .stats,
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .panel,
+    .stat-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card .label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .panel-title h3 { margin: 0; font-size: 20px; }
+    .muted-text { color: var(--muted); font-size: 13px; }
+
+    .tab-nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .tab-btn.active {
+      background: #0f172a;
+      color: white;
+      border-color: #0f172a;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .employee-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .employee-card {
+      background: linear-gradient(180deg, #ffffff, #fbfdff);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(15,23,42,0.05);
+    }
+
+    .employee-top {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .avatar,
+    .avatar-img {
+      width: 70px;
+      height: 70px;
+      border-radius: 18px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .avatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+      color: white;
+      font-weight: bold;
+      font-size: 20px;
+    }
+
+    .employee-name { margin: 0 0 4px; font-size: 18px; }
+    .employee-role { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .status.active { background: var(--info-bg); color: var(--info-text); }
+    .status.leave { background: var(--leave-bg); color: var(--leave-text); }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .employee-info { display: grid; gap: 10px; }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 13px;
+      border-top: 1px dashed #e2e8f0;
+      padding-top: 10px;
+    }
+
+    .info-label { color: var(--muted); }
+
+    .card-actions,
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .card-actions .btn { flex: 1; }
+
+    .preview-wrap {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 14px;
+      align-items: start;
+      padding: 12px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      background: #f8fafc;
+      margin-bottom: 16px;
+    }
+
+    .crop-area {
+      position: relative;
+      width: 100%;
+      height: 280px;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 2px solid #1f2937;
+      background: #e2e8f0;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .crop-area.dragging { cursor: grabbing; }
+
+    .crop-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      user-select: none;
+      -webkit-user-drag: none;
+      transform-origin: top left;
+      max-width: none;
+    }
+
+    .crop-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 9999px rgba(15,23,42,0.28);
+    }
+
+    .crop-frame {
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255,255,255,0.95);
+      border-radius: 18px;
+      box-shadow: 0 0 0 9999px rgba(15,23,42,0.10);
+    }
+
+    .preview-photo,
+    .preview-placeholder {
+      width: 82px;
+      height: 82px;
+      border-radius: 18px;
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+      color: white;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .crop-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    .table-wrap { overflow: auto; }
+
+    .attendance-table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+
+    .attendance-table th,
+    .attendance-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .attendance-table th { background: #f8fafc; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 18px;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .settings-wrap {
+      max-width: 760px;
+    }
+
+    .print-area { display: none; }
+    .print-sheet {
+      color: #111827;
+      background: white;
+      padding: 24px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .print-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+
+    .print-section { margin-bottom: 16px; }
+    .print-section h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      border-left: 4px solid #111827;
+      padding-left: 10px;
+    }
+
+    .print-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 18px;
+      font-size: 14px;
+    }
+
+    .print-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 52px;
+    }
+
+    @media (max-width: 1100px) {
+      .login-wrap,
+      .layout-grid,
+      .employee-grid,
+      .stats,
+      .filters { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .login-left, .login-right, .dashboard-body, .topbar { padding: 18px; }
+      .hero h1 { font-size: 36px; }
+      .feature-list, .form-grid, .preview-wrap { grid-template-columns: 1fr; }
+      .info-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .card-actions { flex-direction: column; }
+      .print-grid { grid-template-columns: 1fr; }
+      .crop-area { height: 240px; }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="screen active">
+    <div class="login-wrap">
+      <div class="login-left">
+        <div>
+          <div class="brand-badge"><span class="brand-dot"></span> Internal Company Access</div>
+          <div class="hero">
+            <h1>SJV Home Decor Trading</h1>
+            <p>Company Employee Management System</p>
+          </div>
+          <div class="feature-list">
+            <div class="feature"><strong>Mission</strong><br>To provide high-quality curtains, blinds, and home decor solutions with reliable service, professional workmanship, and customer satisfaction in every project.</div>
+            <div class="feature"><strong>Vision</strong><br>To be a trusted and leading home decor company known for excellence, innovation, and beautiful spaces that bring comfort and style to every home and business.</div>
+          </div>
+        </div>
+        <div class="muted-text" style="color:rgba(255,255,255,0.7)">For internal company use only.</div>
+      </div>
+
+      <div class="login-right">
+        <div class="login-panel">
+          <h2>Admin Access</h2>
+          <p>Enter the admin credentials to open the employee management dashboard.</p>
+
+          <div class="input-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter username" />
+          </div>
+
+          <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter password" />
+          </div>
+
+          <button class="btn btn-primary" type="button" id="loginBtn">Login to Dashboard</button>
+          <div class="error-msg" id="loginError"></div>
+
+          <div class="hint-box">
+            Username: <strong>admin</strong><br />
+            Password: <strong>sjv123</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dashboardScreen" class="screen">
+    <div class="dashboard">
+      <div class="topbar">
+        <div class="topbar-left">
+          <img id="companyLogoPreview" class="company-logo" src="sjvlogo.jpg" alt="Company Logo" onerror="this.style.display='none';document.getElementById('companyLogoPlaceholder').style.display='flex';" />
+          <div id="companyLogoPlaceholder" class="company-logo placeholder" style="display:none;">LOGO</div>
+          <div>
+            <h1>Employee Management Dashboard</h1>
+            <p>Attendance, 201 details, government numbers, violations, payslips, and printable records</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="chip">🔐 Admin Access</div>
+          <button class="btn btn-secondary" type="button" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+
+      <div class="dashboard-body">
+        <div class="stats">
+          <div class="stat-card"><div class="label">Total Employees</div><div class="value" id="totalEmployees">0</div></div>
+          <div class="stat-card"><div class="label">Active</div><div class="value" id="activeEmployees">0</div></div>
+          <div class="stat-card"><div class="label">On Leave</div><div class="value" id="leaveEmployees">0</div></div>
+          <div class="stat-card"><div class="label">Departments</div><div class="value" id="totalDepartments">0</div></div>
+        </div>
+
+        <div class="tab-nav">
+          <button class="tab-btn active" type="button" data-tab="employees">Employee Records</button>
+          <button class="tab-btn" type="button" data-tab="attendance">Attendance Tab</button>
+          <button class="tab-btn" type="button" data-tab="settings">Settings</button>
+        </div>
+
+        <div id="employeesTab" class="tab-content active">
+          <div class="filters">
+            <div class="panel">
+              <label for="searchInput">Search Employee</label>
+              <input type="text" id="searchInput" placeholder="Search name, position, or department" />
+            </div>
+            <div class="panel">
+              <label for="departmentFilter">Filter by Department</label>
+              <select id="departmentFilter"><option value="all">All Departments</option></select>
+            </div>
+            <div class="panel">
+              <label for="statusFilter">Filter by Status</label>
+              <select id="statusFilter">
+                <option value="all">All Status</option>
+                <option value="Active">Active</option>
+                <option value="On Leave">On Leave</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="layout-grid">
+            <div class="panel">
+              <div class="panel-title">
+                <h3>Employee List</h3>
+                <div class="muted-text" id="resultCount">0 result(s)</div>
+              </div>
+              <div id="employeeContainer" class="employee-grid"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">
+                <h3 id="formTitle">Add Employee</h3>
+                <div class="muted-text">201 details and profile photo</div>
+              </div>
+
+              <div class="preview-wrap">
+                <div>
+                  <div style="font-weight:bold; margin-bottom:6px; color:#0f172a;">Profile Photo</div>
+                  <div class="crop-area" id="cropArea">
+                    <img id="cropImg" class="crop-img" style="display:none;" alt="Crop Image" />
+                    <div class="crop-overlay"></div>
+                    <div class="crop-frame"></div>
+                  </div>
+                  <div class="crop-tools">
+                    <button class="btn btn-secondary" type="button" id="choosePhotoBtn">Choose Photo</button>
+                    <button class="btn btn-secondary" type="button" id="removePhotoBtn">Remove</button>
+                  </div>
+                  <label for="cropZoom">Zoom</label>
+                  <input type="range" id="cropZoom" min="1" max="3" step="0.1" value="1" />
+                  <input type="file" id="empPhoto" accept="image/*" style="display:none;" />
+                </div>
+
+                <div>
+                  <div style="font-weight:bold; margin-bottom:8px; color:#0f172a;">Preview</div>
+                  <img id="photoPreview" class="preview-photo" style="display:none;" alt="Preview" />
+                  <div id="photoPlaceholder" class="preview-placeholder">IMG</div>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div><label for="empName">Full Name</label><input type="text" id="empName" /></div>
+                <div><label for="empPosition">Position</label><input type="text" id="empPosition" /></div>
+                <div><label for="empDepartment">Department</label><input type="text" id="empDepartment" /></div>
+                <div><label for="empStatus">Status</label><select id="empStatus"><option value="Active">Active</option><option value="On Leave">On Leave</option></select></div>
+                <div><label for="empEmail">Email</label><input type="text" id="empEmail" /></div>
+                <div><label for="empMobile">Mobile Number</label><input type="text" id="empMobile" /></div>
+                <div><label for="empBirthday">Birthday</label><input type="date" id="empBirthday" /></div>
+                <div><label for="empCivilStatus">Civil Status</label><input type="text" id="empCivilStatus" /></div>
+                <div class="full"><label for="empAddress">Complete Address</label><textarea id="empAddress"></textarea></div>
+                <div><label for="empLocation">Work Location</label><input type="text" id="empLocation" /></div>
+                <div><label for="empDateHired">Date Hired</label><input type="date" id="empDateHired" /></div>
+                <div><label for="empAbsent">No. of Absences</label><input type="number" id="empAbsent" min="0" /></div>
+                <div><label for="empLate">No. of Lates</label><input type="number" id="empLate" min="0" /></div>
+                <div><label for="empLeaveCount">No. of Leaves</label><input type="number" id="empLeaveCount" min="0" /></div>
+                <div><label for="empViolation">Violation Count</label><input type="number" id="empViolation" min="0" /></div>
+                <div><label for="empSSS">SSS No.</label><input type="text" id="empSSS" /></div>
+                <div><label for="empPagibig">Pag-IBIG No.</label><input type="text" id="empPagibig" /></div>
+                <div><label for="empPhilhealth">PhilHealth No.</label><input type="text" id="empPhilhealth" /></div>
+                <div><label for="empTIN">TIN No.</label><input type="text" id="empTIN" /></div>
+                <div class="full"><label for="empViolationHistory">Violation History / Notes</label><textarea id="empViolationHistory"></textarea></div>
+                <div class="full"><label for="empPayslip">Payslip / Payroll Notes</label><input type="text" id="empPayslip" /></div>
+                <div class="full"><label>Payslip File</label><button class="btn btn-secondary" type="button" id="payslipUploadBtn">Choose Payslip File</button><input type="file" id="empPayslipUpload" accept=".pdf,image/*" style="display:none;" /></div>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-accent" type="button" id="saveBtn">Save Employee</button>
+                <button class="btn btn-secondary" type="button" id="clearBtn">Clear Form</button>
+                <button class="btn btn-danger" type="button" id="deleteBtn" style="display:none;">Delete Employee</button>
+              </div>
+              <div class="error-msg" id="formMessage"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="attendanceTab" class="tab-content">
+          <div class="panel">
+            <div class="panel-title">
+              <h3>Attendance Summary</h3>
+              <div class="muted-text">Quick view of absences, lates, leaves, and violations</div>
+            </div>
+            <div id="attendanceTableWrap" class="table-wrap"></div>
+          </div>
+        </div>
+
+        <div id="settingsTab" class="tab-content">
+          <div class="panel settings-wrap">
+            <div class="panel-title">
+              <h3>Settings</h3>
+              <div class="muted-text">Admin password only</div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" placeholder="Enter current password" />
+              </div>
+              <div>
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" placeholder="Enter new password" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-accent" type="button" id="savePasswordBtn">Save New Password</button>
+            </div>
+            <div class="error-msg" id="passwordMessage"></div>
+          </div>
+        </div>
+
+        <div class="footer-note">This version uses browser storage only.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="printArea" class="print-area"></div>
+
+  <script>
+    let adminUser = JSON.parse(localStorage.getItem('sjvAdminUser') || 'null') || {
+      username: 'admin',
+      password: 'sjv123'
+    };
+
+    const defaultEmployees = [
+      {
+        name: 'Abigail Canlas', position: 'Warehouse Supervisor', department: 'Warehouse Operations', status: 'Active',
+        email: '', mobile: '', birthday: '', civilStatus: '', address: '', location: 'Warehouse', dateHired: '',
+        absent: 0, late: 1, leaveCount: 0, violations: 0, violationHistory: '', sss: '', pagibig: '', philhealth: '', tin: '', payslip: '', payslipFileName: '', photo: ''
+      },
+      {
+        name: 'Alvin Hiwatig', position: 'Team Leader', department: 'Installation Team', status: 'Active',
+        email: '', mobile: '', birthday: '', civilStatus: '', address: '', location: 'Field', dateHired: '',
+        absent: 0, late: 0, leaveCount: 0, violations: 0, violationHistory: '', sss: '', pagibig: '', philhealth: '', tin: '', payslip: '', payslipFileName: '', photo: ''
+      },
+      {
+        name: 'Robin Gatchalian', position: 'Driver', department: 'Transport', status: 'Active',
+        email: '', mobile: '', birthday: '', civilStatus: '', address: '', location: 'Delivery', dateHired: '',
+        absent: 0, late: 0, leaveCount: 0, violations: 0, violationHistory: '', sss: '', pagibig: '', philhealth: '', tin: '', payslip: '', payslipFileName: '', photo: ''
+      }
+    ];
+
+    let employees = [];
+    let editingIndex = null;
+    let tempPhotoData = '';
+    let tempPayslipName = '';
+    let originalImageData = '';
+    let crop = { x: 0, y: 0, scale: 1, dragging: false, startX: 0, startY: 0 };
+
+    function qs(id) { return document.getElementById(id); }
+
+    function loadEmployees() {
+      const stored = localStorage.getItem('sjvEmployees');
+      employees = stored ? JSON.parse(stored) : [...defaultEmployees];
+    }
+
+    function persistEmployees() {
+      localStorage.setItem('sjvEmployees', JSON.stringify(employees));
+    }
+
+    function getInitials(name) {
+      return (name || '')
+        .split(' ')
+        .filter(Boolean)
+        .map(word => word[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
+    }
+
+    function login() {
+      const username = qs('username').value.trim();
+      const password = qs('password').value.trim();
+      if (username === adminUser.username && password === adminUser.password) {
+        qs('loginError').textContent = '';
+        qs('loginScreen').classList.remove('active');
+        qs('dashboardScreen').classList.add('active');
+        initializeDashboard();
+      } else {
+        qs('loginError').textContent = 'Invalid username or password.';
+      }
+    }
+
+    function logout() {
+      qs('dashboardScreen').classList.remove('active');
+      qs('loginScreen').classList.add('active');
+      qs('password').value = '';
+      qs('loginError').textContent = '';
+    }
+
+    function changePassword() {
+      const currentPassword = qs('currentPassword').value.trim();
+      const newPassword = qs('newPassword').value.trim();
+      if (currentPassword !== adminUser.password) {
+        qs('passwordMessage').style.color = '#dc2626';
+        qs('passwordMessage').textContent = 'Current password is incorrect.';
+        return;
+      }
+      if (newPassword.length < 4) {
+        qs('passwordMessage').style.color = '#dc2626';
+        qs('passwordMessage').textContent = 'New password must be at least 4 characters.';
+        return;
+      }
+      adminUser.password = newPassword;
+      localStorage.setItem('sjvAdminUser', JSON.stringify(adminUser));
+      qs('currentPassword').value = '';
+      qs('newPassword').value = '';
+      qs('passwordMessage').style.color = '#166534';
+      qs('passwordMessage').textContent = 'Password changed successfully.';
+    }
+
+    function populateDepartments() {
+      const select = qs('departmentFilter');
+      const current = select.value;
+      const departments = [...new Set(employees.map(emp => emp.department))].sort();
+      select.innerHTML = '<option value="all">All Departments</option>';
+      departments.forEach(dept => {
+        const opt = document.createElement('option');
+        opt.value = dept;
+        opt.textContent = dept;
+        select.appendChild(opt);
+      });
+      if ([...select.options].some(opt => opt.value === current)) select.value = current;
+    }
+
+    function updateStats() {
+      qs('totalEmployees').textContent = employees.length;
+      qs('activeEmployees').textContent = employees.filter(emp => emp.status === 'Active').length;
+      qs('leaveEmployees').textContent = employees.filter(emp => emp.status === 'On Leave').length;
+      qs('totalDepartments').textContent = new Set(employees.map(emp => emp.department)).size;
+    }
+
+    function renderEmployees() {
+      const search = qs('searchInput').value.toLowerCase().trim();
+      const department = qs('departmentFilter').value;
+      const status = qs('statusFilter').value;
+      const filtered = employees.map((emp, index) => ({ ...emp, index })).filter(emp => {
+        const matchesSearch = emp.name.toLowerCase().includes(search) || emp.position.toLowerCase().includes(search) || emp.department.toLowerCase().includes(search);
+        const matchesDepartment = department === 'all' || emp.department === department;
+        const matchesStatus = status === 'all' || emp.status === status;
+        return matchesSearch && matchesDepartment && matchesStatus;
+      });
+
+      qs('resultCount').textContent = `${filtered.length} result(s)`;
+      if (!filtered.length) {
+        qs('employeeContainer').innerHTML = '<div class="empty-state" style="grid-column:1 / -1;">No employee found.</div>';
+        return;
+      }
+
+      qs('employeeContainer').innerHTML = filtered.map(emp => `
+        <div class="employee-card">
+          <div class="employee-top">
+            ${emp.photo ? `<img src="${emp.photo}" class="avatar-img" alt="${emp.name}" />` : `<div class="avatar">${getInitials(emp.name)}</div>`}
+            <div>
+              <h4 class="employee-name">${emp.name}</h4>
+              <p class="employee-role">${emp.position}</p>
+            </div>
+          </div>
+          <div class="status ${emp.status === 'Active' ? 'active' : 'leave'}"><span class="status-dot"></span>${emp.status}</div>
+          <div class="employee-info">
+            <div class="info-row"><span class="info-label">Department</span><span>${emp.department || '-'}</span></div>
+            <div class="info-row"><span class="info-label">Birthday</span><span>${emp.birthday || '-'}</span></div>
+            <div class="info-row"><span class="info-label">Address</span><span>${emp.address || '-'}</span></div>
+            <div class="info-row"><span class="info-label">Absences</span><span>${emp.absent || 0}</span></div>
+            <div class="info-row"><span class="info-label">Lates</span><span>${emp.late || 0}</span></div>
+            <div class="info-row"><span class="info-label">Leaves</span><span>${emp.leaveCount || 0}</span></div>
+            <div class="info-row"><span class="info-label">Violations</span><span>${emp.violations || 0}</span></div>
+            <div class="info-row"><span class="info-label">Payslip File</span><span>${emp.payslipFileName || '-'}</span></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-secondary" type="button" onclick="editEmployee(${emp.index})">Edit</button>
+            <button class="btn btn-accent" type="button" onclick="printEmployeeProfile(${emp.index})">Print 201</button>
+            <button class="btn btn-danger" type="button" onclick="deleteEmployee(${emp.index})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAttendanceTable() {
+      qs('attendanceTableWrap').innerHTML = `
+        <table class="attendance-table">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Department</th>
+              <th>Absent</th>
+              <th>Late</th>
+              <th>Leave</th>
+              <th>Violations</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${employees.map(emp => `
+              <tr>
+                <td>${emp.name}</td>
+                <td>${emp.department || '-'}</td>
+                <td>${emp.absent || 0}</td>
+                <td>${emp.late || 0}</td>
+                <td>${emp.leaveCount || 0}</td>
+                <td>${emp.violations || 0}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function updatePhotoPreview(photo) {
+      if (photo) {
+        qs('photoPreview').src = photo;
+        qs('photoPreview').style.display = 'block';
+        qs('photoPlaceholder').style.display = 'none';
+      } else {
+        qs('photoPreview').style.display = 'none';
+        qs('photoPlaceholder').style.display = 'flex';
+      }
+    }
+
+    function applyCropTransform() {
+      const img = qs('cropImg');
+      img.style.transform = `translate(${crop.x}px, ${crop.y}px) scale(${crop.scale})`;
+    }
+
+    function centerCropImage() {
+      const img = qs('cropImg');
+      const area = qs('cropArea');
+      if (!img.naturalWidth || !img.naturalHeight) return;
+      const baseScale = Math.max(210 / img.naturalWidth, 210 / img.naturalHeight);
+      crop.scale = baseScale * Number(qs('cropZoom').value || 1);
+      const renderW = img.naturalWidth * crop.scale;
+      const renderH = img.naturalHeight * crop.scale;
+      crop.x = (area.clientWidth - renderW) / 2;
+      crop.y = (area.clientHeight - renderH) / 2;
+      applyCropTransform();
+      generatePreview();
+    }
+
+    function clampCrop() {
+      const img = qs('cropImg');
+      const area = qs('cropArea');
+      const frameSize = 210;
+      const frameLeft = (area.clientWidth - frameSize) / 2;
+      const frameTop = (area.clientHeight - frameSize) / 2;
+      const renderW = img.naturalWidth * crop.scale;
+      const renderH = img.naturalHeight * crop.scale;
+      const minX = frameLeft + frameSize - renderW;
+      const maxX = frameLeft;
+      const minY = frameTop + frameSize - renderH;
+      const maxY = frameTop;
+      crop.x = Math.min(maxX, Math.max(minX, crop.x));
+      crop.y = Math.min(maxY, Math.max(minY, crop.y));
+    }
+
+    function generatePreview() {
+      if (!originalImageData) return;
+      const img = qs('cropImg');
+      if (!img.naturalWidth || !img.naturalHeight) return;
+      const area = qs('cropArea');
+      const frameSize = 210;
+      const frameLeft = (area.clientWidth - frameSize) / 2;
+      const frameTop = (area.clientHeight - frameSize) / 2;
+      const sx = (frameLeft - crop.x) / crop.scale;
+      const sy = (frameTop - crop.y) / crop.scale;
+      const sSize = frameSize / crop.scale;
+      const canvas = document.createElement('canvas');
+      canvas.width = 300;
+      canvas.height = 300;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, sx, sy, sSize, sSize, 0, 0, 300, 300);
+      tempPhotoData = canvas.toDataURL('image/jpeg', 0.95);
+      updatePhotoPreview(tempPhotoData);
+    }
+
+    function getFormValues() {
+      return {
+        name: qs('empName').value.trim(),
+        position: qs('empPosition').value.trim(),
+        department: qs('empDepartment').value.trim(),
+        status: qs('empStatus').value,
+        email: qs('empEmail').value.trim(),
+        mobile: qs('empMobile').value.trim(),
+        birthday: qs('empBirthday').value,
+        civilStatus: qs('empCivilStatus').value.trim(),
+        address: qs('empAddress').value.trim(),
+        location: qs('empLocation').value.trim(),
+        dateHired: qs('empDateHired').value,
+        absent: Number(qs('empAbsent').value || 0),
+        late: Number(qs('empLate').value || 0),
+        leaveCount: Number(qs('empLeaveCount').value || 0),
+        violations: Number(qs('empViolation').value || 0),
+        violationHistory: qs('empViolationHistory').value.trim(),
+        sss: qs('empSSS').value.trim(),
+        pagibig: qs('empPagibig').value.trim(),
+        philhealth: qs('empPhilhealth').value.trim(),
+        tin: qs('empTIN').value.trim(),
+        payslip: qs('empPayslip').value.trim(),
+        payslipFileName: tempPayslipName,
+        photo: tempPhotoData
+      };
+    }
+
+    function saveEmployee() {
+      const values = getFormValues();
+      if (!values.name || !values.position || !values.department) {
+        qs('formMessage').style.color = '#dc2626';
+        qs('formMessage').textContent = 'Please fill in name, position, and department.';
+        return;
+      }
+
+      if (editingIndex !== null) {
+        employees[editingIndex] = {
+          ...employees[editingIndex],
+          ...values,
+          photo: tempPhotoData || employees[editingIndex].photo || '',
+          payslipFileName: tempPayslipName || employees[editingIndex].payslipFileName || ''
+        };
+        qs('formMessage').style.color = '#166534';
+        qs('formMessage').textContent = 'Employee updated successfully.';
+      } else {
+        employees.push(values);
+        qs('formMessage').style.color = '#166534';
+        qs('formMessage').textContent = 'Employee added successfully.';
+      }
+
+      persistEmployees();
+      populateDepartments();
+      updateStats();
+      renderEmployees();
+      renderAttendanceTable();
+      resetForm(false);
+    }
+
+    function editEmployee(index) {
+      const emp = employees[index];
+      editingIndex = index;
+      qs('formTitle').textContent = 'Edit Employee';
+      qs('saveBtn').textContent = 'Update Employee';
+      qs('deleteBtn').style.display = 'inline-block';
+      qs('empName').value = emp.name || '';
+      qs('empPosition').value = emp.position || '';
+      qs('empDepartment').value = emp.department || '';
+      qs('empStatus').value = emp.status || 'Active';
+      qs('empEmail').value = emp.email || '';
+      qs('empMobile').value = emp.mobile || '';
+      qs('empBirthday').value = emp.birthday || '';
+      qs('empCivilStatus').value = emp.civilStatus || '';
+      qs('empAddress').value = emp.address || '';
+      qs('empLocation').value = emp.location || '';
+      qs('empDateHired').value = emp.dateHired || '';
+      qs('empAbsent').value = emp.absent || 0;
+      qs('empLate').value = emp.late || 0;
+      qs('empLeaveCount').value = emp.leaveCount || 0;
+      qs('empViolation').value = emp.violations || 0;
+      qs('empViolationHistory').value = emp.violationHistory || '';
+      qs('empSSS').value = emp.sss || '';
+      qs('empPagibig').value = emp.pagibig || '';
+      qs('empPhilhealth').value = emp.philhealth || '';
+      qs('empTIN').value = emp.tin || '';
+      qs('empPayslip').value = emp.payslip || '';
+      tempPayslipName = emp.payslipFileName || '';
+      tempPhotoData = emp.photo || '';
+      originalImageData = emp.photo || '';
+      qs('cropZoom').value = 1;
+      updatePhotoPreview(tempPhotoData);
+      if (tempPhotoData) {
+        qs('cropImg').src = tempPhotoData;
+        qs('cropImg').style.display = 'block';
+        qs('cropImg').onload = () => centerCropImage();
+      }
+      qs('formMessage').textContent = '';
+    }
+
+    function deleteEmployee(index) {
+      if (!confirm(`Delete ${employees[index].name}?`)) return;
+      employees.splice(index, 1);
+      persistEmployees();
+      populateDepartments();
+      updateStats();
+      renderEmployees();
+      renderAttendanceTable();
+      if (editingIndex === index) resetForm();
+    }
+
+    function resetForm(clearMessage = true) {
+      editingIndex = null;
+      tempPhotoData = '';
+      tempPayslipName = '';
+      originalImageData = '';
+      crop = { x: 0, y: 0, scale: 1, dragging: false, startX: 0, startY: 0 };
+      qs('formTitle').textContent = 'Add Employee';
+      qs('saveBtn').textContent = 'Save Employee';
+      qs('deleteBtn').style.display = 'none';
+      [
+        'empName','empPosition','empDepartment','empEmail','empMobile','empBirthday','empCivilStatus','empAddress','empLocation','empDateHired',
+        'empAbsent','empLate','empLeaveCount','empViolation','empViolationHistory','empSSS','empPagibig','empPhilhealth','empTIN','empPayslip'
+      ].forEach(id => qs(id).value = '');
+      qs('empStatus').value = 'Active';
+      qs('empPhoto').value = '';
+      qs('empPayslipUpload').value = '';
+      qs('cropZoom').value = 1;
+      qs('cropImg').src = '';
+      qs('cropImg').style.display = 'none';
+      updatePhotoPreview('');
+      if (clearMessage) qs('formMessage').textContent = '';
+    }
+
+    function printEmployeeProfile(index) {
+      const emp = employees[index];
+      qs('printArea').innerHTML = `
+        <div class="print-sheet">
+          <div class="print-header">
+            <div>
+              <h1>SJV Home Decor Trading</h1>
+              <p>Employee 201 File / Printable Profile</p>
+            </div>
+            <img src="YOUR_LOGO_HERE.png" style="width:90px;height:90px;border-radius:12px;object-fit:cover;" onerror="this.style.display='none'" alt="Logo" />
+          </div>
+
+          <div class="print-section">
+            <h2>Basic Information</h2>
+            <div class="print-grid">
+              <div><strong>Full Name:</strong> ${emp.name || '-'}</div>
+              <div><strong>Position:</strong> ${emp.position || '-'}</div>
+              <div><strong>Department:</strong> ${emp.department || '-'}</div>
+              <div><strong>Status:</strong> ${emp.status || '-'}</div>
+              <div><strong>Email:</strong> ${emp.email || '-'}</div>
+              <div><strong>Mobile:</strong> ${emp.mobile || '-'}</div>
+              <div><strong>Birthday:</strong> ${emp.birthday || '-'}</div>
+              <div><strong>Civil Status:</strong> ${emp.civilStatus || '-'}</div>
+              <div><strong>Date Hired:</strong> ${emp.dateHired || '-'}</div>
+              <div><strong>Work Location:</strong> ${emp.location || '-'}</div>
+            </div>
+            <div class="print-box" style="margin-top:10px;"><strong>Complete Address:</strong><br>${emp.address || '-'}</div>
+          </div>
+
+          <div class="print-section">
+            <h2>Attendance Summary</h2>
+            <div class="print-grid">
+              <div><strong>Absences:</strong> ${emp.absent || 0}</div>
+              <div><strong>Lates:</strong> ${emp.late || 0}</div>
+              <div><strong>Leaves:</strong> ${emp.leaveCount || 0}</div>
+              <div><strong>Violations:</strong> ${emp.violations || 0}</div>
+            </div>
+          </div>
+
+          <div class="print-section">
+            <h2>Government Numbers</h2>
+            <div class="print-grid">
+              <div><strong>SSS No.:</strong> ${emp.sss || '-'}</div>
+              <div><strong>Pag-IBIG No.:</strong> ${emp.pagibig || '-'}</div>
+              <div><strong>PhilHealth No.:</strong> ${emp.philhealth || '-'}</div>
+              <div><strong>TIN No.:</strong> ${emp.tin || '-'}</div>
+            </div>
+          </div>
+
+          <div class="print-section">
+            <h2>Violation History</h2>
+            <div class="print-box">${emp.violationHistory || 'No recorded violations.'}</div>
+          </div>
+
+          <div class="print-section">
+            <h2>Payslip Record</h2>
+            <div class="print-box"><strong>Notes:</strong> ${emp.payslip || '-'}<br><strong>Uploaded File:</strong> ${emp.payslipFileName || 'No file uploaded'}</div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function initializeDashboard() {
+      loadEmployees();
+      populateDepartments();
+      updateStats();
+      renderEmployees();
+      renderAttendanceTable();
+    }
+
+    qs('loginBtn').addEventListener('click', login);
+    qs('logoutBtn').addEventListener('click', logout);
+    qs('savePasswordBtn').addEventListener('click', changePassword);
+    qs('saveBtn').addEventListener('click', saveEmployee);
+    qs('clearBtn').addEventListener('click', () => resetForm());
+    qs('deleteBtn').addEventListener('click', () => { if (editingIndex !== null) deleteEmployee(editingIndex); });
+    qs('searchInput').addEventListener('input', renderEmployees);
+    qs('departmentFilter').addEventListener('change', renderEmployees);
+    qs('statusFilter').addEventListener('change', renderEmployees);
+    qs('choosePhotoBtn').addEventListener('click', () => qs('empPhoto').click());
+    qs('removePhotoBtn').addEventListener('click', () => {
+      originalImageData = '';
+      tempPhotoData = '';
+      qs('empPhoto').value = '';
+      qs('cropZoom').value = 1;
+      qs('cropImg').src = '';
+      qs('cropImg').style.display = 'none';
+      updatePhotoPreview('');
+    });
+    qs('payslipUploadBtn').addEventListener('click', () => qs('empPayslipUpload').click());
+
+    qs('empPhoto').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        originalImageData = ev.target.result;
+        const img = qs('cropImg');
+        img.onload = () => centerCropImage();
+        img.src = originalImageData;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    qs('cropZoom').addEventListener('input', () => {
+      if (!qs('cropImg').naturalWidth) return;
+      const prevScale = crop.scale || 1;
+      const img = qs('cropImg');
+      const area = qs('cropArea');
+      const centerX = (area.clientWidth / 2 - crop.x) / prevScale;
+      const centerY = (area.clientHeight / 2 - crop.y) / prevScale;
+      const baseScale = Math.max(210 / img.naturalWidth, 210 / img.naturalHeight);
+      crop.scale = baseScale * Number(qs('cropZoom').value || 1);
+      crop.x = area.clientWidth / 2 - centerX * crop.scale;
+      crop.y = area.clientHeight / 2 - centerY * crop.scale;
+      clampCrop();
+      applyCropTransform();
+      generatePreview();
+    });
+
+    const area = qs('cropArea');
+    area.addEventListener('mousedown', e => {
+      if (!qs('cropImg').naturalWidth) return;
+      crop.dragging = true;
+      crop.startX = e.clientX - crop.x;
+      crop.startY = e.clientY - crop.y;
+      area.classList.add('dragging');
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!crop.dragging) return;
+      crop.x = e.clientX - crop.startX;
+      crop.y = e.clientY - crop.startY;
+      clampCrop();
+      applyCropTransform();
+      generatePreview();
+    });
+
+    window.addEventListener('mouseup', () => {
+      crop.dragging = false;
+      area.classList.remove('dragging');
+    });
+
+    area.addEventListener('touchstart', e => {
+      if (!qs('cropImg').naturalWidth) return;
+      const t = e.touches[0];
+      crop.dragging = true;
+      crop.startX = t.clientX - crop.x;
+      crop.startY = t.clientY - crop.y;
+      area.classList.add('dragging');
+    }, { passive: true });
+
+    window.addEventListener('touchmove', e => {
+      if (!crop.dragging) return;
+      const t = e.touches[0];
+      if (!t) return;
+      crop.x = t.clientX - crop.startX;
+      crop.y = t.clientY - crop.startY;
+      clampCrop();
+      applyCropTransform();
+      generatePreview();
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      crop.dragging = false;
+      area.classList.remove('dragging');
+    });
+
+    qs('empPayslipUpload').addEventListener('change', event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      tempPayslipName = file.name;
+      qs('formMessage').style.color = '#166534';
+      qs('formMessage').textContent = `Payslip selected: ${file.name}`;
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        btn.classList.add('active');
+        if (btn.dataset.tab === 'employees') {
+          qs('employeesTab').classList.add('active');
+        } else if (btn.dataset.tab === 'attendance') {
+          qs('attendanceTab').classList.add('active');
+        } else {
+          qs('settingsTab').classList.add('active');
+        }
+      });
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && qs('loginScreen').classList.contains('active')) login();
+    });
+  </script>
+</body>
+</html>
